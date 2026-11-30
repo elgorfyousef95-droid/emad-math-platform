@@ -11,7 +11,8 @@ export default async function handler(req, res) {
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
-  const gatewayToken = process.env.VERCEL_OIDC_TOKEN;
+  // Vercel Functions provide OIDC on the incoming request header, not as a runtime env var.
+  const gatewayToken = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || String(req.headers["x-vercel-oidc-token"] || "");
   if (!supabaseUrl || !supabaseKey || !gatewayToken) {
     return res.status(503).json({ error: "assistant_not_configured" });
   }
