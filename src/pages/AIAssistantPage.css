@@ -22,3 +22,12 @@
 .ai-error{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;margin-bottom:9px;border:1px solid #e58e7540;border-radius:11px;background:#8e35251c;color:#ffc1ae;font-size:10px}.ai-error button{border:0;background:none;color:inherit;font-size:18px;cursor:pointer}.ai-sidebar-backdrop{display:none}
 @media(max-width:760px){.ai-assistant{height:calc(100dvh - 4px);min-height:calc(100dvh - 4px);border-radius:14px}.ai-sidebar{position:fixed;z-index:50;top:0;right:0;bottom:0;width:min(310px,86vw);transform:translateX(105%);transition:transform .25s;box-shadow:-15px 0 45px #0008}.ai-sidebar.is-open{transform:translateX(0)}.ai-mobile-close,.ai-menu-button{display:block}.ai-sidebar-backdrop{display:block;position:fixed;z-index:45;inset:0;border:0;background:#020711b8}.ai-topbar{height:60px;flex-basis:60px;padding:0 12px;gap:9px}.ai-top-title b{font-size:12px}.ai-model-chip{font-size:8px;padding:6px 8px}.ai-export{padding:6px 8px}.ai-export span{display:none}.ai-welcome{width:calc(100% - 28px);padding:22px 0}.ai-orb{width:73px;height:73px;border-radius:23px}.ai-orb span{font-size:42px}.ai-welcome h1{font-size:29px}.ai-welcome>p{font-size:11px}.ai-suggestions{grid-template-columns:1fr;gap:8px;margin-top:20px}.ai-suggestions button{min-height:56px;padding:9px 11px;font-size:10px}.ai-welcome-note{font-size:8px}.ai-message-list,.ai-composer-wrap{width:calc(100% - 25px)}.ai-message-list{padding:20px 0;gap:22px}.ai-message-text{font-size:12px}.ai-message{gap:10px}.ai-message-avatar{width:31px;height:31px;flex-basis:31px;border-radius:10px}.ai-composer-wrap{padding-bottom:9px}.ai-composer{padding:10px 11px}.ai-disclaimer{font-size:8px}.ai-composer-bottom>span:first-child{font-size:8px}}
 @media(max-width:390px){.ai-model-chip{display:none}.ai-welcome h1{font-size:25px}.ai-message-list,.ai-composer-wrap{width:calc(100% - 18px)}}
+
+/* Yousef AI identity */
+.ai-brand-mark{background:linear-gradient(145deg,#f8e8bd 0%,#d9b36b 48%,#a97632 100%);box-shadow:0 8px 28px #d9b36b45,inset 0 1px #fff8}
+.ai-brand-mark span{font-family:Georgia,serif;text-shadow:0 1px 0 #fff6}
+.yousef-provider{border-color:#d9b36b55;color:#f0d49a;background:linear-gradient(120deg,#d9b36b1c,#ffffff08);font-weight:700}
+.ai-top-title b{letter-spacing:.2px}
+.ai-message.assistant .ai-message-avatar{background:linear-gradient(145deg,#f7e5b2,#c28b3f);color:#142238}
+.ai-composer-bottom button:active{transform:scale(.96)}
+@media(max-width:760px){.ai-topbar .yousef-provider{display:none}.ai-message-list{gap:22px}}
