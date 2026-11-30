@@ -125,7 +125,6 @@ export default function AIAssistantPage({profile}){
    const params=new URLSearchParams({
     response_type:"code",
     redirect_uri:redirectUri,
-    scope:"usage",
     models:"text",
     expiry:"7",
     budget:"1",
