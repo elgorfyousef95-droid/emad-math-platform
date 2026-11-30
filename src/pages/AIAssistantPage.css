@@ -31,3 +31,52 @@
 .ai-message.assistant .ai-message-avatar{background:linear-gradient(145deg,#f7e5b2,#c28b3f);color:#142238}
 .ai-composer-bottom button:active{transform:scale(.96)}
 @media(max-width:760px){.ai-topbar .yousef-provider{display:none}.ai-message-list{gap:22px}}
+
+/* YOU SEF AI — premium visual identity */
+.ai-assistant{
+ position:relative;isolation:isolate;
+ background:radial-gradient(ellipse at 18% 8%,rgba(43,83,128,.46),transparent 38%),radial-gradient(ellipse at 83% 72%,rgba(125,83,42,.19),transparent 38%),linear-gradient(135deg,#050b16 0%,#0a1729 48%,#080e19 100%);
+ border:1px solid #d9b36b2b;border-radius:24px;box-shadow:0 28px 90px #0009;
+}
+.ai-assistant:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.28;background-image:linear-gradient(#b9c9df0b 1px,transparent 1px),linear-gradient(90deg,#b9c9df0b 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(180deg,#000,transparent 90%)}
+.ai-sidebar{background:linear-gradient(180deg,rgba(14,29,49,.97),rgba(5,14,26,.97));border-left:1px solid #d9b36b22;backdrop-filter:blur(24px)}
+.ai-brand-mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#fff0c7,#d8a94e 62%,#80552c);color:#15243a;box-shadow:0 10px 34px #d8a94e45,inset 0 1px 0 #fff9}
+.ai-brand-mark svg{width:31px;height:31px}
+.ai-brand-copy b{font-size:14px;letter-spacing:2px;color:#f4dfb2}
+.ai-topbar{background:linear-gradient(90deg,#091625e8,#101d30d9);border-bottom-color:#e4c27f25}
+.ai-top-title b{font-size:16px;color:#f8e9c6}
+.ai-welcome{width:min(880px,calc(100% - 48px));padding:34px 0 42px}
+.ai-orb{width:112px;height:112px;border-radius:35px;background:radial-gradient(circle at 28% 22%,#fff2cc,#d4a14e 53%,#533c2a);box-shadow:0 0 0 12px #e8bd680d,0 0 85px #d9a54a45,inset 0 1px #fff9}
+.ai-orb svg{width:76px;height:76px;transform:rotate(-45deg);color:#18263b}
+.ai-welcome-kicker{display:inline-block;padding:7px 14px;border:1px solid #d8b46d35;border-radius:30px;background:#d8b46d0b}
+.ai-welcome h1{font-size:clamp(32px,4.3vw,52px);margin:17px 0 10px}
+.ai-welcome>p{font-size:13px;max-width:600px;color:#bdc9d9}
+.ai-suggestions{gap:13px;margin-top:34px}
+.ai-suggestions button{min-height:82px;padding:15px 17px;border-radius:19px;background:linear-gradient(135deg,#172b44dd,#0d1a2ddd);box-shadow:0 12px 35px #0002}
+.ai-suggestions button>span{width:40px;height:40px;flex-basis:40px;border-radius:13px;background:linear-gradient(145deg,#f4dca7,#bd8841);color:#14243a}
+.ai-suggestions button>b{font-size:12px}
+.ai-message-list{width:min(900px,calc(100% - 54px));gap:32px}
+.ai-message-text{font-size:14px;line-height:2.15}
+.ai-composer-wrap{width:min(900px,calc(100% - 54px));padding-bottom:20px}
+.ai-composer{border:1px solid #d9b36b65;border-radius:22px;background:linear-gradient(145deg,#182b43f5,#0d1b2df5);box-shadow:0 20px 60px #0006,0 0 0 5px #d9b36b09,inset 0 1px #fff1;padding:14px 17px 12px}
+.ai-composer textarea{font-size:14px;min-height:42px}
+.ai-composer-bottom button{width:43px;height:43px;border-radius:15px}
+.ai-tools{display:flex;align-items:center;gap:7px}
+.ai-tools button{width:35px;height:35px;border:1px solid #d9b36b3c;border-radius:12px;background:#d9b36b12;color:#f1d79e;font:700 11px "Cairo",sans-serif;cursor:pointer}
+.ai-tools button:hover,.ai-tools button.is-listening{background:#d9b36b30;border-color:#f0ce87;box-shadow:0 0 0 3px #d9b36b12}
+.ai-tools button.is-listening{color:#ff9d9d}
+.ai-attachment-strip{display:flex;gap:9px;padding:0 0 11px}
+.ai-attachment{position:relative;width:62px;height:62px;border-radius:13px;overflow:hidden;border:1px solid #e8c77f77}
+.ai-attachment img,.ai-sent-images img{width:100%;height:100%;object-fit:cover}
+.ai-attachment button{position:absolute;top:3px;left:3px;width:21px;height:21px;border:0;border-radius:50%;background:#07101edb;color:#fff;font-size:16px}
+.ai-sent-images{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ai-sent-images img{width:min(220px,48%);max-height:210px;aspect-ratio:4/3;border-radius:13px;border:1px solid #d9b36b55}
+@media(max-width:760px){
+ .ai-assistant{border-radius:16px;background:radial-gradient(ellipse at 50% 0%,#1b3552 0%,#0a1729 52%,#060d18 100%)}
+ .ai-welcome{padding:22px 0 27px}.ai-orb{width:86px;height:86px;border-radius:28px}.ai-orb svg{width:60px;height:60px}
+ .ai-welcome h1{font-size:29px}.ai-welcome>p{font-size:11px}
+ .ai-suggestions button{min-height:65px;border-radius:15px}.ai-suggestions button>b{font-size:11px}
+ .ai-composer-wrap{padding-bottom:9px}.ai-tools{gap:5px}.ai-tools button{width:32px;height:32px}
+ .ai-composer-bottom{flex-wrap:wrap}.ai-composer-bottom>span:first-child{display:none}
+ .ai-char-count{margin-right:auto}.ai-composer textarea{font-size:13px}.ai-message-text{font-size:12px}
+}
