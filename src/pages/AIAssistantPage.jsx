@@ -123,7 +123,7 @@ export default function AIAssistantPage({profile}){
   </aside>
   {sidebarOpen?<button className="ai-sidebar-backdrop" onClick={()=>setSidebarOpen(false)} aria-label="إغلاق القائمة"/>:null}
   <section className="ai-main">
-   <header className="ai-topbar"><button className="ai-menu-button" onClick={()=>setSidebarOpen(true)} aria-label="فتح المحادثات">☰</button><div className="ai-top-title"><span className="ai-top-eyebrow">EMAD MATH ACADEMY</span><b>المساعد الذكي</b></div><div className="ai-model-chip"><i/><span>وضع المذاكرة الذكي</span></div><button className="ai-export" onClick={()=>{}} disabled={true}>OpenRouter</button>{messages.length>0?<button className="ai-export" onClick={exportChat} title="تصدير المحادثة">⇩ <span>تصدير</span></button>:null}</header>
+   <header className="ai-topbar"><button className="ai-menu-button" onClick={()=>setSidebarOpen(true)} aria-label="فتح المحادثات">☰</button><div className="ai-top-title"><span className="ai-top-eyebrow">EMAD MATH ACADEMY</span><b>المساعد الذكي</b></div><div className="ai-model-chip"><i/><span>وضع المذاكرة الذكي</span></div><span className="ai-export">OpenRouter</span>{messages.length>0?<button className="ai-export" onClick={exportChat} title="تصدير المحادثة">⇩ <span>تصدير</span></button>:null}</header>
    <div className={"ai-chat-scroll "+(!messages.length?"is-empty":"")}>
     {!messages.length?<div className="ai-welcome">
       <div className="ai-orb"><span>∑</span><i/><i/><i/></div>
