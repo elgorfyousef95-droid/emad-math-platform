@@ -63,6 +63,39 @@ export default function AIAssistantPage({profile}){
    const first={id:makeId(),title:"محادثة جديدة",messages:[],updatedAt:Date.now()};setChats([first]);setActiveId(first.id);
   }
  },[storageKey]);
+ useEffect(()=>{
+  const params=new URLSearchParams(window.location.search);
+  const code=params.get("code");
+  if(!code)return;
+  const expected=sessionStorage.getItem("emad_polli_oauth_state");
+  const actual=params.get("state");
+  const verifier=sessionStorage.getItem("emad_polli_pkce_verifier");
+  const redirectUri=sessionStorage.getItem("emad_polli_redirect_uri");
+  if(!expected||expected!==actual||!verifier||!redirectUri){
+   setError("تعذر تأكيد موافقة الربط. اضغط ربط الحساب وحاول مرة أخرى.");
+   window.history.replaceState({},document.title,window.location.pathname);
+   return;
+  }
+  let cancelled=false;
+  setConnecting(true);
+  fetch("https://enter.pollinations.ai/api/oauth/token",{
+   method:"POST",
+   headers:{"Content-Type":"application/x-www-form-urlencoded"},
+   body:new URLSearchParams({grant_type:"authorization_code",code,redirect_uri:redirectUri,code_verifier:verifier})
+  }).then(async response=>{
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.access_token)throw new Error(data.error||"token_exchange_failed");
+   if(cancelled)return;
+   sessionStorage.setItem(POLLINATIONS_TOKEN_KEY,data.access_token);
+   sessionStorage.removeItem("emad_polli_oauth_state");
+   sessionStorage.removeItem("emad_polli_pkce_verifier");
+   sessionStorage.removeItem("emad_polli_redirect_uri");
+   setConnected(true);setError("");
+   window.history.replaceState({},document.title,redirectUri);
+  }).catch(()=>{if(!cancelled)setError("مقدرناش نكمل ربط الحساب. جرّب الربط مرة تانية.");})
+   .finally(()=>{if(!cancelled)setConnecting(false);});
+  return()=>{cancelled=true;};
+ },[]);
  useEffect(()=>{if(chats.length)try{localStorage.setItem(storageKey,JSON.stringify(chats.slice(0,60)));}catch{}},[chats,storageKey]);
  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth",block:"end"});},[messages.length,busy,activeId]);
  const sortedChats=useMemo(()=>[...chats].filter(chat=>chat.title.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)),[chats,search]);
@@ -114,6 +147,8 @@ export default function AIAssistantPage({profile}){
  const send=async(value)=>{
   const text=String(value??draft).trim();if(!text||busy)return;
   const session=getSavedStudentSession();
+  const pollinationsAccessToken=sessionStorage.getItem(POLLINATIONS_TOKEN_KEY);
+  if(!pollinationsAccessToken){setError("اربط حساب خدمة الذكاء الاصطناعي أولًا من الزر الموجود أعلى الصفحة.");return;}
   if(!session?.access_token){setError("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");return;}
   let target=activeChat;
   if(!target){target={id:makeId(),title:"محادثة جديدة",messages:[],updatedAt:Date.now()};setChats([target]);setActiveId(target.id);}
@@ -129,8 +164,10 @@ export default function AIAssistantPage({profile}){
    updateChat(target.id,chat=>({...chat,messages:[...chat.messages,assistantMessage],updatedAt:Date.now()}));
   }catch(err){
    const messages={
-    assistant_not_configured:"مفتاح Gemini غير مضاف إلى إعدادات Vercel. أضف GEMINI_API_KEY لتشغيل المساعد.",
-    assistant_auth_error:"مفتاح Gemini غير صحيح أو غير مفعّل. راجع المفتاح في Google AI Studio وإعدادات Vercel.",
+    assistant_not_configured:"خدمة المساعد غير مهيأة على المنصة. تواصل مع الإدارة.",
+    pollinations_not_connected:"اربط حساب خدمة الذكاء الاصطناعي أولًا.",
+    pollinations_auth_error:"انتهت صلاحية الربط. افصل الحساب ثم اربطه من جديد.",
+    pollinations_balance:"رصيد حساب خدمة الذكاء الاصطناعي غير كافٍ. راجع الرصيد أو حد الإنفاق في حسابك.",
     daily_limit:"وصلت إلى حد الاستخدام المجاني المؤقت. حاول مرة أخرى لاحقًا.",
     student_access_required:"هذه الخدمة متاحة لحسابات الطلاب المسجلة فقط.",
     invalid_session:"انتهت جلسة الدخول. سجّل الدخول مرة أخرى.",
