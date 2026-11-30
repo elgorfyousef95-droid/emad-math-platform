@@ -11,6 +11,10 @@ const suggestions=[
 ];
 const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const titleFrom=text=>String(text||"محادثة جديدة").trim().slice(0,34)||"محادثة جديدة";
+const POLLINATIONS_TOKEN_KEY="emad_pollinations_token_v1";
+const oauthRandom=bytes=>{const data=new Uint8Array(bytes);crypto.getRandomValues(data);return data;};
+const base64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+const pkceChallenge=async verifier=>base64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
 
 function RichAnswer({content}){
  const blocks=String(content||"").split("```");
@@ -43,6 +47,8 @@ export default function AIAssistantPage({profile}){
  const [sidebarOpen,setSidebarOpen]=useState(false);
  const [search,setSearch]=useState("");
  const [copiedId,setCopiedId]=useState("");
+ const [connected,setConnected]=useState(()=>Boolean(sessionStorage.getItem(POLLINATIONS_TOKEN_KEY)));
+ const [connecting,setConnecting]=useState(false);
  const textareaRef=useRef(null);
  const bottomRef=useRef(null);
  const activeChat=chats.find(chat=>chat.id===activeId)||null;
@@ -72,6 +78,39 @@ export default function AIAssistantPage({profile}){
   if(!next.length){const fresh={id:makeId(),title:"محادثة جديدة",messages:[],updatedAt:Date.now()};setChats([fresh]);setActiveId(fresh.id);}
   else{setChats(next);if(activeId===id)setActiveId(next[0].id);}
  };
+ const connectPollinations=async()=>{
+  if(connecting)return;
+  try{
+   setConnecting(true);setError("");
+   const verifier=base64url(oauthRandom(32));
+   const challenge=await pkceChallenge(verifier);
+   const state=base64url(oauthRandom(24));
+   const redirectUri=window.location.origin+window.location.pathname;
+   sessionStorage.setItem("emad_polli_pkce_verifier",verifier);
+   sessionStorage.setItem("emad_polli_oauth_state",state);
+   sessionStorage.setItem("emad_polli_redirect_uri",redirectUri);
+   const params=new URLSearchParams({
+    response_type:"code",
+    redirect_uri:redirectUri,
+    scope:"usage",
+    models:"text",
+    expiry:"7",
+    budget:"1",
+    state,
+    code_challenge:challenge,
+    code_challenge_method:"S256"
+   });
+   window.location.href="https://enter.pollinations.ai/authorize?"+params.toString();
+  }catch{
+   setConnecting(false);
+   setError("المتصفح لم يسمح ببدء الربط. حدّث الصفحة وحاول مرة أخرى.");
+  }
+ };
+ const disconnectPollinations=()=>{
+  sessionStorage.removeItem(POLLINATIONS_TOKEN_KEY);
+  setConnected(false);
+  setError("تم فصل ربط خدمة الذكاء الاصطناعي من هذا التبويب.");
+ };
  const send=async(value)=>{
   const text=String(value??draft).trim();if(!text||busy)return;
   const session=getSavedStudentSession();
@@ -83,7 +122,7 @@ export default function AIAssistantPage({profile}){
   updateChat(target.id,chat=>({...chat,title:chat.messages.length?chat.title:titleFrom(text),messages:nextMessages,updatedAt:Date.now()}));
   setDraft("");setError("");setBusy(true);
   try{
-   const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({messages:nextMessages.slice(-14).map(item=>({role:item.role,content:item.content}))})});
+   const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token},body:JSON.stringify({pollinationsAccessToken,messages:nextMessages.slice(-14).map(item=>({role:item.role,content:item.content}))})});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||"تعذر الحصول على رد المساعد.");
    const assistantMessage={id:makeId(),role:"assistant",content:data.text||"لم يصل رد نصي من المساعد.",createdAt:Date.now()};
@@ -122,7 +161,7 @@ export default function AIAssistantPage({profile}){
   </aside>
   {sidebarOpen?<button className="ai-sidebar-backdrop" onClick={()=>setSidebarOpen(false)} aria-label="إغلاق القائمة"/>:null}
   <section className="ai-main">
-   <header className="ai-topbar"><button className="ai-menu-button" onClick={()=>setSidebarOpen(true)} aria-label="فتح المحادثات">☰</button><div className="ai-top-title"><span className="ai-top-eyebrow">EMAD MATH ACADEMY</span><b>المساعد الذكي</b></div><div className="ai-model-chip"><i/><span>وضع المذاكرة الذكي</span></div>{messages.length>0?<button className="ai-export" onClick={exportChat} title="تصدير المحادثة">⇩ <span>تصدير</span></button>:null}</header>
+   <header className="ai-topbar"><button className="ai-menu-button" onClick={()=>setSidebarOpen(true)} aria-label="فتح المحادثات">☰</button><div className="ai-top-title"><span className="ai-top-eyebrow">EMAD MATH ACADEMY</span><b>المساعد الذكي</b></div><div className="ai-model-chip"><i/><span>وضع المذاكرة الذكي</span></div><button className="ai-export" onClick={connected?disconnectPollinations:connectPollinations} disabled={connecting}>{connecting?"جارٍ الربط...":connected?"فصل الربط":"ربط الذكاء الاصطناعي"}</button>{messages.length>0?<button className="ai-export" onClick={exportChat} title="تصدير المحادثة">⇩ <span>تصدير</span></button>:null}</header>
    <div className={"ai-chat-scroll "+(!messages.length?"is-empty":"")}>
     {!messages.length?<div className="ai-welcome">
       <div className="ai-orb"><span>∑</span><i/><i/><i/></div>
