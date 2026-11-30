@@ -80,3 +80,12 @@
  .ai-composer-bottom{flex-wrap:wrap}.ai-composer-bottom>span:first-child{display:none}
  .ai-char-count{margin-right:auto}.ai-composer textarea{font-size:13px}.ai-message-text{font-size:12px}
 }
+
+
+/* Yousef AI chat actions and accessible voice controls */
+.ai-message-actions button{transition:background .18s,border-color .18s,color .18s}
+.ai-message-actions button:hover{background:#d9b36b18;border-color:#d9b36b88}
+.ai-tools button{white-space:nowrap}
+.ai-tools button.is-listening{animation:ai-voice-pulse 1.15s ease-in-out infinite}
+@keyframes ai-voice-pulse{0%,100%{box-shadow:0 0 0 0 #d9b36b22}50%{box-shadow:0 0 0 6px #d9b36b12}}
+@media(max-width:420px){.ai-tools button{font-size:9px}.ai-message-actions{flex-wrap:wrap}}
