@@ -48,6 +48,7 @@ export default function AIAssistantPage({profile}){
  const [listening,setListening]=useState(false);
  const [voiceMode,setVoiceMode]=useState(false);
  const [voiceError,setVoiceError]=useState("");
+ const [imageError,setImageError]=useState("");
  const imageInputRef=useRef(null);
  const cameraInputRef=useRef(null);
  const recognitionRef=useRef(null);
@@ -86,7 +87,7 @@ export default function AIAssistantPage({profile}){
   const selected=Array.from(files||[]).filter(file=>file.type.startsWith("image/")).slice(0,3);
   const accepted=[];
   for(const file of selected){
-   if(file.size>1*1024*1024){setVoiceError("الصورة كبيرة جدًا. اختار صورة أقل من 1 ميجابايت عشان نضمن إرسالها.");continue;}
+   if(file.size>4*1024*1024){setImageError("حجم الصورة أكبر من 4 ميجابايت. اختار صورة أصغر.");continue;}
    const data=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve(null);reader.readAsDataURL(file);});
    if(typeof data==="string")accepted.push({id:makeId(),name:file.name||"صورة",data});
   }
@@ -106,14 +107,15 @@ export default function AIAssistantPage({profile}){
   if(!("speechSynthesis" in window)){setVoiceError("قراءة الرد صوتيًا غير مدعومة في هذا المتصفح.");return;}
   window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(content);utterance.lang="ar-EG";utterance.rate=1;window.speechSynthesis.speak(utterance);
  };
- const send=async(value,imageOverride)=>{
+ const send=async(value,imageOverride,existingUserId)=>{
   const text=String(value??draft).trim();const imageData=Array.isArray(imageOverride)?imageOverride:attachments.map(item=>item.data);if((!text&&!imageData.length)||busy)return;
   const session=getSavedStudentSession();
   if(!session?.access_token){setError("انتهت جلسة الدخول. سجّل الدخول مرة أخرى.");return;}
   let target=activeChat;
   if(!target){target={id:makeId(),title:"محادثة جديدة",messages:[],updatedAt:Date.now()};setChats([target]);setActiveId(target.id);}
-  const userMessage={id:makeId(),role:"user",content:text||"حلل الصورة المرفقة.",images:imageData,createdAt:Date.now()};
-  const nextMessages=[...(target.messages||[]),userMessage];
+  const existingIndex=existingUserId?(target.messages||[]).findIndex(item=>item.id===existingUserId):-1;
+  const userMessage=existingIndex>=0?target.messages[existingIndex]:{id:makeId(),role:"user",content:text||"حلل الصورة المرفقة.",images:imageData,createdAt:Date.now()};
+  const nextMessages=existingIndex>=0?target.messages.slice(0,existingIndex+1):[...(target.messages||[]),userMessage];
   updateChat(target.id,chat=>({...chat,title:chat.messages.length?chat.title:titleFrom(text),messages:nextMessages,updatedAt:Date.now()}));
   setDraft("");setAttachments([]);setError("");setBusy(true);
   const assistantId=makeId();
@@ -161,7 +163,7 @@ export default function AIAssistantPage({profile}){
    }
   }finally{abortRef.current=null;setBusy(false);textareaRef.current?.focus();}
  };
- const retryMessage=index=>{const previous=messages[index-1];if(previous?.role==="user")send(previous.content,previous.images||[]);};
+ const retryMessage=index=>{const previous=messages[index-1];if(previous?.role==="user"&&!busy)send(previous.content,previous.images||[],previous.id);};
  const copy=async(message)=>{
   try{await navigator.clipboard.writeText(message.content);setCopiedId(message.id);window.setTimeout(()=>setCopiedId(""),1400);}catch{setError("تعذر نسخ الإجابة من هذا المتصفح.");}
  };
@@ -194,7 +196,7 @@ export default function AIAssistantPage({profile}){
      </div>:<div className="ai-message-list">{messages.map((message,messageIndex)=><article key={message.id} className={"ai-message "+message.role}><div className="ai-message-avatar">{message.role==="assistant"?<span>∑</span>:<span>أنت</span>}</div><div className="ai-message-body"><div className="ai-message-head"><div className="ai-message-label">{message.role==="assistant"?"يوسف AI":"أنت"}</div><time>{new Date(message.createdAt).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}</time></div><div className="ai-message-text">{message.role==="assistant"?<RichAnswer content={message.content}/>:<>{message.content}{message.images?.length?<div className="ai-sent-images">{message.images.map((src,index)=><img key={index} src={src} alt="صورة مرفقة"/> )}</div>:null}</>}</div>{message.role==="assistant"?<div className="ai-message-actions"><button onClick={()=>copy(message)}><Icon name="copy" size={14}/>{copiedId===message.id?"تم النسخ":"نسخ الرد"}</button><button onClick={()=>speakMessage(message.content)}><Icon name="volume" size={14}/>استمع للرد</button>{messages[messageIndex-1]?.role==="user"?<button onClick={()=>retryMessage(messageIndex)}><Icon name="refresh" size={14}/>إعادة توليد الرد</button>:null}</div>:null}</div></article>)}{busy?<article className="ai-message assistant"><div className="ai-message-avatar">∑</div><div className="ai-message-body"><div className="ai-message-label">يوسف AI</div><div className="ai-thinking"><i/><i/><i/><span>بيرتب الإجابة وبيجهز الشرح...</span></div></div></article>:null}<div ref={bottomRef}/></div>}
    </div>
    <div className="ai-composer-wrap">
-    {error?<div className="ai-error"><span>تنبيه: {error}</span><button onClick={()=>setError("")}>×</button></div>:null}
+    {error?<div className="ai-error"><span>تنبيه: {error}</span><button onClick={()=>setError("")}>×</button></div>:null}{imageError?<div className="ai-error"><span>{imageError}</span><button onClick={()=>setImageError("")}>×</button></div>:null}
     <div className="ai-composer">{attachments.length?<div className="ai-attachment-strip">{attachments.map(item=><div className="ai-attachment" key={item.id}><img src={item.data} alt={item.name}/><button onClick={()=>setAttachments(old=>old.filter(x=>x.id!==item.id))}>×</button></div>)}</div>:null}<textarea ref={textareaRef} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={onKeyDown} rows={1} maxLength={6000} placeholder="اكتب سؤالك أو المسألة اللي محتاج تفهمها..." disabled={busy}/><div className="ai-composer-bottom"><div className="ai-tools"><button type="button" onClick={()=>imageInputRef.current?.click()} title="إرفاق صورة"><Icon name="attach"/></button><button type="button" onClick={()=>cameraInputRef.current?.click()} title="فتح الكاميرا"><Icon name="camera"/></button><button type="button" onClick={()=>{setVoiceMode(v=>!v);if(voiceMode)window.speechSynthesis?.cancel();setVoiceError(voiceMode?"تم إيقاف الإرسال والقراءة الصوتية التلقائية.":"فعّل الصوت التلقائي، ثم اضغط الميكروفون للتحدث. هذا وضع إملاء وقراءة، وليس محادثة صوتية مباشرة.");}} className={voiceMode?"is-listening":""} title="تشغيل أو إيقاف الإرسال والقراءة الصوتية التلقائية">صوت تلقائي</button><button type="button" onClick={toggleVoice} className={listening?"is-listening":""} title="تحدث الآن"><Icon name={listening?"stop":"mic"}/></button></div><input ref={imageInputRef} type="file" accept="image/*" multiple hidden onChange={e=>{addImages(e.target.files);e.target.value="";}}/><input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={e=>{addImages(e.target.files);e.target.value="";}}/><span>Enter للإرسال · Shift + Enter لسطر جديد</span><span className="ai-char-count">{draft.length}/6000</span><button onClick={()=>busy?stop():send()} disabled={(!draft.trim()&&!attachments.length)&&!busy} aria-label={busy?"إيقاف الرد":"إرسال الرسالة"}>{busy?<Icon name="stop"/>:<Icon name="send"/>}</button></div></div>
     <p className="ai-disclaimer">{voiceError||"يوسف AI · من إنشاء يوسف أشرف · المحادثات محفوظة على هذا الجهاز والمتصفح."}</p>
    </div>
