@@ -144,11 +144,11 @@ export default function AIAssistantPage({profile}){
    <label className="ai-search"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث في محادثاتك"/></label>
    <div className="ai-history-title">محادثاتك المحفوظة <small>{chats.length}</small></div>
    <div className="ai-history-list">{sortedChats.map(chat=><div key={chat.id} className={"ai-history-item "+(chat.id===activeId?"active":"")}><button className="ai-history-select" onClick={()=>{setActiveId(chat.id);setSidebarOpen(false);setError("");}}><span className="ai-history-icon">◷</span><span className="ai-history-name">{chat.title}</span></button><button className="ai-history-delete" onClick={e=>removeChat(chat.id,e)} aria-label="حذف المحادثة">×</button></div>)}</div>
-   <div className="ai-side-foot"><span className="ai-online-dot"/><div><b>يوسف AI الدراسي</b><small>مصمم لمناهج الثانوية العامة</small></div></div>
+   <div className="ai-side-foot"><span className="ai-online-dot"/><div><b>يوسف AI الدراسي</b><small>من إنشاء يوسف أشرف · مساعدك الدراسي</small></div></div>
   </aside>
   {sidebarOpen?<button className="ai-sidebar-backdrop" onClick={()=>setSidebarOpen(false)} aria-label="إغلاق القائمة"/>:null}
   <section className="ai-main">
-   <header className="ai-topbar"><button className="ai-menu-button" onClick={()=>setSidebarOpen(true)} aria-label="فتح المحادثات">☰</button><div className="ai-top-title"><span className="ai-top-eyebrow">EMAD MATH ACADEMY</span><b>يوسف AI</b></div><div className="ai-model-chip"><i/><span>وضع المذاكرة الذكي</span></div><span className="ai-export">OpenRouter</span>{messages.length>0?<button className="ai-export" onClick={exportChat} title="تصدير المحادثة">⇩ <span>تصدير</span></button>:null}</header>
+   <header className="ai-topbar"><button className="ai-menu-button" onClick={()=>setSidebarOpen(true)} aria-label="فتح المحادثات">☰</button><div className="ai-top-title"><span className="ai-top-eyebrow">EMAD MATH ACADEMY</span><b>يوسف AI</b></div><div className="ai-model-chip"><i/><span>وضع المذاكرة الذكي</span></div><span className="ai-export yousef-provider">يوسف AI</span>{messages.length>0?<button className="ai-export" onClick={exportChat} title="تصدير المحادثة">⇩ <span>تصدير</span></button>:null}</header>
    <div className={"ai-chat-scroll "+(!messages.length?"is-empty":"")}>
     {!messages.length?<div className="ai-welcome">
       <div className="ai-orb"><span>∑</span><i/><i/><i/></div>
