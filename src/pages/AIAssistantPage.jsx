@@ -13,7 +13,7 @@ const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const titleFrom=text=>String(text||"محادثة جديدة").trim().slice(0,34)||"محادثة جديدة";
 const POLLINATIONS_TOKEN_KEY="emad_pollinations_token_v1";
 const oauthRandom=bytes=>{const data=new Uint8Array(bytes);crypto.getRandomValues(data);return data;};
-const base64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+const base64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).split("+").join("-").split("/").join("_").replace(/=+$/,"");
 const pkceChallenge=async verifier=>base64url(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)));
 
 function RichAnswer({content}){
