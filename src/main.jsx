@@ -7,6 +7,7 @@ import SplashScreen from "./pages/SplashScreen.jsx";
 import AuthScreen from "./pages/AuthScreen.jsx";
 import StudentExperience from "./pages/StudentExperience.jsx";
 import CurriculumPage from "./pages/CurriculumPage.jsx";
+import AIAssistantPage from "./pages/AIAssistantPage.jsx";
 import ProfessionalVideoPlayer from "./components/ProfessionalVideoPlayer.jsx";
 import StudentProfilePage from "./pages/ProfilePage.jsx";
 import StudentSettingsPage from "./pages/SettingsPage.jsx";
@@ -668,6 +669,7 @@ function LiveSessionsPage({profile}){
 }
 
 function SectionPage({page,go,profile}){
+ if(page==="ai")return <AIAssistantPage profile={profile}/>;
  if(page==="files")return <StudentFilesPage grade={profile?.grade||""}/>;
  if(page==="homework")return <HomeworkPage profile={profile}/>;
  if(page==="messages")return <ChatWorkspace profile={profile} mode="support" portal="student"/>;
