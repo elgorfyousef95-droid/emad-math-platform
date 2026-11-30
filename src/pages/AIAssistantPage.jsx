@@ -45,6 +45,7 @@ export default function AIAssistantPage({profile}){
  const [copiedId,setCopiedId]=useState("");
  const [attachments,setAttachments]=useState([]);
  const [listening,setListening]=useState(false);
+ const [voiceMode,setVoiceMode]=useState(false);
  const [voiceError,setVoiceError]=useState("");
  const imageInputRef=useRef(null);
  const cameraInputRef=useRef(null);
@@ -95,9 +96,10 @@ export default function AIAssistantPage({profile}){
   if(!SpeechRecognition){setVoiceError("الإملاء الصوتي غير مدعوم هنا. جرّب Chrome.");return;}
   if(listening){recognitionRef.current?.stop();setListening(false);return;}
   const recognition=new SpeechRecognition();recognition.lang="ar-EG";recognition.interimResults=true;recognition.continuous=false;
-  recognition.onresult=event=>{let spoken="";for(let i=0;i<event.results.length;i++)spoken+=event.results[i][0].transcript;setDraft(old=>(old?old+" ":"")+spoken);};
+  let recognizedText="";
+  recognition.onresult=event=>{recognizedText="";for(let i=0;i<event.results.length;i++)recognizedText+=event.results[i][0].transcript;setDraft(recognizedText);};
   recognition.onerror=()=>{setListening(false);setVoiceError("تأكد من السماح باستخدام الميكروفون.");};
-  recognition.onend=()=>setListening(false);recognitionRef.current=recognition;setVoiceError("");setListening(true);recognition.start();
+  recognition.onend=()=>{setListening(false);if(voiceMode&&recognizedText.trim())send(recognizedText.trim());};recognitionRef.current=recognition;setVoiceError("");setListening(true);recognition.start();
  };
  const speakMessage=content=>{
   if(!("speechSynthesis" in window)){setVoiceError("قراءة الرد صوتيًا غير مدعومة في هذا المتصفح.");return;}
@@ -139,6 +141,7 @@ export default function AIAssistantPage({profile}){
     }
    }
    if(!answer.trim())throw new Error("provider_error");
+   if(voiceMode)speakMessage(answer);
   }catch(err){
    if(err.name==="AbortError"){
     updateChat(target.id,chat=>({...chat,messages:chat.messages.filter(item=>item.id!==assistantId||item.content.trim())}));
@@ -191,7 +194,7 @@ export default function AIAssistantPage({profile}){
    </div>
    <div className="ai-composer-wrap">
     {error?<div className="ai-error"><span>تنبيه: {error}</span><button onClick={()=>setError("")}>×</button></div>:null}
-    <div className="ai-composer">{attachments.length?<div className="ai-attachment-strip">{attachments.map(item=><div className="ai-attachment" key={item.id}><img src={item.data} alt={item.name}/><button onClick={()=>setAttachments(old=>old.filter(x=>x.id!==item.id))}>×</button></div>)}</div>:null}<textarea ref={textareaRef} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={onKeyDown} rows={1} maxLength={6000} placeholder="اكتب سؤالك أو المسألة اللي محتاج تفهمها..." disabled={busy}/><div className="ai-composer-bottom"><div className="ai-tools"><button type="button" onClick={()=>imageInputRef.current?.click()} title="إرفاق صورة">＋</button><button type="button" onClick={()=>cameraInputRef.current?.click()} title="فتح الكاميرا">◎</button><button type="button" onClick={toggleVoice} className={listening?"is-listening":""} title="إملاء صوتي">{listening?"■":"ميك"}</button></div><input ref={imageInputRef} type="file" accept="image/*" multiple hidden onChange={e=>{addImages(e.target.files);e.target.value="";}}/><input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={e=>{addImages(e.target.files);e.target.value="";}}/><span>Enter للإرسال · Shift + Enter لسطر جديد</span><span className="ai-char-count">{draft.length}/6000</span><button onClick={()=>busy?stop():send()} disabled={!draft.trim()&&!busy} aria-label={busy?"إيقاف الرد":"إرسال الرسالة"}>{busy?<span>■</span>:<span>↑</span>}</button></div></div>
+    <div className="ai-composer">{attachments.length?<div className="ai-attachment-strip">{attachments.map(item=><div className="ai-attachment" key={item.id}><img src={item.data} alt={item.name}/><button onClick={()=>setAttachments(old=>old.filter(x=>x.id!==item.id))}>×</button></div>)}</div>:null}<textarea ref={textareaRef} value={draft} onChange={e=>setDraft(e.target.value)} onKeyDown={onKeyDown} rows={1} maxLength={6000} placeholder="اكتب سؤالك أو المسألة اللي محتاج تفهمها..." disabled={busy}/><div className="ai-composer-bottom"><div className="ai-tools"><button type="button" onClick={()=>imageInputRef.current?.click()} title="إرفاق صورة">＋</button><button type="button" onClick={()=>cameraInputRef.current?.click()} title="فتح الكاميرا">◎</button><button type="button" onClick={()=>{setVoiceMode(v=>!v);setVoiceError(voiceMode?"تم إيقاف وضع المحادثة الصوتية.":"وضع المحادثة الصوتية: اضغط الميكروفون وتكلم، وسيرسل كلامك تلقائيًا ويقرأ الرد.");}} className={voiceMode?"is-listening":""} title="تشغيل أو إيقاف المحادثة الصوتية">صوت</button><button type="button" onClick={toggleVoice} className={listening?"is-listening":""} title="تحدث الآن">{listening?"■":"🎙"}</button></div><input ref={imageInputRef} type="file" accept="image/*" multiple hidden onChange={e=>{addImages(e.target.files);e.target.value="";}}/><input ref={cameraInputRef} type="file" accept="image/*" capture="environment" hidden onChange={e=>{addImages(e.target.files);e.target.value="";}}/><span>Enter للإرسال · Shift + Enter لسطر جديد</span><span className="ai-char-count">{draft.length}/6000</span><button onClick={()=>busy?stop():send()} disabled={!draft.trim()&&!busy} aria-label={busy?"إيقاف الرد":"إرسال الرسالة"}>{busy?<span>■</span>:<span>↑</span>}</button></div></div>
     <p className="ai-disclaimer">{voiceError||"يوسف AI · من إنشاء يوسف أشرف · المحادثات محفوظة على هذا الجهاز والمتصفح."}</p>
    </div>
   </section>
