@@ -90,8 +90,8 @@ export default function AIAssistantPage({profile}){
    updateChat(target.id,chat=>({...chat,messages:[...chat.messages,assistantMessage],updatedAt:Date.now()}));
   }catch(err){
    const messages={
-    assistant_not_configured:"اتصال الذكاء الاصطناعي غير مكتمل في إعدادات الخادم. لم يتم تفعيل النموذج بعد.",
-    assistant_auth_error:"تعذر التحقق من اتصال بوابة الذكاء الاصطناعي. يلزم ضبط صلاحية الاتصال في Vercel.",
+    assistant_not_configured:"مفتاح Gemini غير مضاف إلى إعدادات Vercel. أضف GEMINI_API_KEY لتشغيل المساعد.",
+    assistant_auth_error:"مفتاح Gemini غير صحيح أو غير مفعّل. راجع المفتاح في Google AI Studio وإعدادات Vercel.",
     daily_limit:"وصلت إلى حد الاستخدام المجاني المؤقت. حاول مرة أخرى لاحقًا.",
     student_access_required:"هذه الخدمة متاحة لحسابات الطلاب المسجلة فقط.",
     invalid_session:"انتهت جلسة الدخول. سجّل الدخول مرة أخرى.",
